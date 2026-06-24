@@ -1,98 +1,135 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import {
+  StyleSheet, FlatList, View, Text,
+} from 'react-native';
+import { useRouter } from 'expo-router';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { ProductCard } from '@/components/ProductCard';
+import { CategoryFilter } from '@/components/CategoryFilter';
+import { SearchBar } from '@/components/SearchBar';
+import { Header } from '@/components/Header';
+import { SkeletonGrid } from '@/components/SkeletonCard';
+import { useStore } from '@/store/useStore';
+import { Colors, Spacing, Typography } from '@/constants/theme';
+import { useThemeColor } from '@/hooks/use-theme-color';
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const router = useRouter();
+  const [selectedCategory, setSelectedCategory] = useState(0);
+  const [searchQuery, setSearchQuery] = useState('');
+  const { products, categories, isLoading, fetchProducts, fetchCategories, syncOfflineData, favorites, toggleFavorite } = useStore();
+  const backgroundColor = useThemeColor({}, 'background');
+  const textColor = useThemeColor({}, 'text');
+  const borderColor = useThemeColor({}, 'border');
+  const textSecondary = useThemeColor({}, 'textSecondary');
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  useEffect(() => {
+    syncOfflineData();
+    fetchCategories();
+    fetchProducts();
+  }, []);
+
+  const filtered = products.filter((p) => {
+    const byCategory = selectedCategory === 0 || p.category_id === selectedCategory;
+    const bySearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+    return byCategory && bySearch;
+  });
+
+
+
+  return (
+    <View style={[styles.root, { backgroundColor }]}>
+      <Header />
+
+      <View style={styles.searchSection}>
+        <SearchBar
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          onScannerPress={() => router.push('/scanner')}
+          placeholder="Cari kebutuhan apa saja..."
+        />
+      </View>
+
+      <View style={[styles.catWrap, { borderBottomColor: borderColor }]}>
+        <CategoryFilter
+          categories={categories}
+          selectedId={selectedCategory}
+          onSelect={setSelectedCategory}
+        />
+      </View>
+
+      <View style={styles.content}>
+        <View style={styles.countRow}>
+          <Text style={[styles.countText, { color: textSecondary }]}>
+            {isLoading ? 'Memuat...' : `${filtered.length} produk pilihan`}
+          </Text>
+        </View>
+
+        {isLoading ? (
+          <SkeletonGrid count={6} />
+        ) : (
+          <FlatList
+            data={filtered}
+            keyExtractor={(item) => item.id.toString()}
+            numColumns={2}
+            contentContainerStyle={styles.grid}
+            showsVerticalScrollIndicator={false}
+            columnWrapperStyle={{ justifyContent: 'space-between' }}
+            ListEmptyComponent={
+              <View style={styles.empty}>
+                <Text style={[styles.emptyTitle, { color: textColor }]}>Tidak ditemukan</Text>
+              </View>
+            }
+            renderItem={({ item }) => (
+              <ProductCard
+                product={item}
+                onPress={() => router.push(`/product/${item.id}`)}
+                isFavorite={favorites.includes(item.id)}
+                onFavoriteToggle={() => toggleFavorite(item.id)}
+              />
+            )}
+            ListFooterComponent={<View style={{ height: 100 }} />}
+          />
+        )}
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
+  root: { flex: 1 },
+  searchSection: {
+    marginTop: -25,
+    zIndex: 10,
+  },
+  catWrap: {
+    backgroundColor: 'transparent',
+    paddingTop: Spacing.sm,
+    paddingBottom: Spacing.sm,
+    borderBottomWidth: 1,
+  },
+  content: {
+    flex: 1,
+  },
+  countRow: {
+    paddingHorizontal: Spacing.base,
+    paddingVertical: Spacing.sm,
+  },
+  countText: {
+    fontSize: Typography.xs,
+    fontWeight: Typography.bold,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  grid: {
+    padding: Spacing.sm,
+  },
+  empty: {
     alignItems: 'center',
-    gap: 8,
+    paddingTop: 60,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  emptyTitle: {
+    fontSize: Typography.md,
+    fontWeight: Typography.bold,
   },
 });

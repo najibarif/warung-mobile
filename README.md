@@ -1,50 +1,47 @@
-# Welcome to your Expo app 👋
+# Aplikasi Warung - Customer Mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplikasi ini adalah *Mobile App* yang didedikasikan untuk **Pelanggan (Customer)**. Melalui aplikasi ini, pengguna dapat menelusuri katalog barang warung, menambahkan barang ke keranjang (Cart), mencari barang yang sedang diskon/promo, hingga membuat pesanan (Order).
 
-## Get started
+## 🛠 Teknologi Utama
+- **Framework**: Expo (React Native)
+- **Routing**: Expo Router v3
+- **State Management**: Zustand
+- **UI Components**: Native React Native Components & Custom Styles
 
-1. Install dependencies
+---
 
+## ⚙️ Cara Menjalankan di Lokal (Development)
+
+Untuk menguji fitur sebagai pengguna biasa di tahap *development*:
+
+1. Pastikan Anda telah menjalankan `php artisan serve` di folder `backend`.
+2. Pastikan file *config* atau berkas koneksi API Anda (*store*) menunjuk ke URL Backend lokal:
+   ```javascript
+   const API_URL = 'http://127.0.0.1:8000/api';
+   // CATATAN: Ganti dengan IP Address lokal komputer Anda (misal: 192.168.1.7) jika ingin mengujinya di perangkat HP.
+   ```
+3. Instal seluruh dependensi:
    ```bash
    npm install
    ```
-
-2. Start the app
-
+4. Mulai *development server* Expo:
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+---
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## 🚀 Persiapan Deployment (Production)
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Sama halnya dengan aplikasi Admin, saat aplikasi Pelanggan ini akan dibagikan kepada khalayak umum (misalnya dalam format APK atau dirilis ke Play Store):
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+1. **Ganti URL API!**
+   Ubah alamat `API_URL` lokal menjadi alamat domain backend *Production*:
+   ```javascript
+   const API_URL = 'https://warung-backend.nue.dom.my.id/api';
+   ```
+2. Baru setelah itu, *build* aplikasi ini menggunakan layanan EAS:
+   ```bash
+   eas build -p android --profile production
+   ```
+3. Setelah *build* berhasil, pengguna dapat masuk/daftar dengan aman melalui internet yang terhubung langsung ke backend server produksi Anda.
