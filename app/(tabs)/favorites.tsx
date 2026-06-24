@@ -5,7 +5,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
-import { useState } from 'react';
 
 import { useStore } from '@/store/useStore';
 import { Colors, Radius, Shadows, Spacing, Typography } from '@/constants/theme';

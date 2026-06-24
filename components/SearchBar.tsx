@@ -1,4 +1,3 @@
-import React from 'react';
 import { StyleSheet, View, TextInput, Pressable } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Colors, Radius, Spacing, Typography, Shadows } from '@/constants/theme';

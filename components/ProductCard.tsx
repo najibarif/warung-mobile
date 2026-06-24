@@ -1,4 +1,4 @@
-import React from 'react';
+import { useRef } from 'react';
 import { StyleSheet, View, Text, Image, Pressable, Animated } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Colors, Radius, Spacing, Typography, Shadows } from '@/constants/theme';
@@ -13,7 +13,7 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, onPress, isFavorite, onFavoriteToggle }: ProductCardProps) {
-    const scaleAnim = React.useRef(new Animated.Value(1)).current;
+    const scaleAnim = useRef(new Animated.Value(1)).current;
 
     const backgroundColor = useThemeColor({}, 'surface');
     const textColor = useThemeColor({}, 'text');

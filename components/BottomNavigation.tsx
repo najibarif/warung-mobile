@@ -1,5 +1,5 @@
-import React from 'react';
 import { StyleSheet, View, Text, Pressable, Platform } from 'react-native';
+import type { ComponentProps } from 'react';
 import { MaterialIcons } from '@expo/vector-icons';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -40,9 +40,8 @@ export function BottomNavigation({ state, descriptors, navigation }: BottomTabBa
                     }
                 };
 
-                let iconName: React.ComponentProps<typeof MaterialIcons>['name'] = 'help-outline';
+                let iconName: ComponentProps<typeof MaterialIcons>['name'] = 'help-outline';
                 if (route.name === 'index') iconName = isFocused ? 'home' : 'home-outline';
-                if (route.name === 'search') iconName = 'search';
                 if (route.name === 'favorites') iconName = isFocused ? 'favorite' : 'favorite-border';
                 if (route.name === 'cart') iconName = isFocused ? 'shopping-cart' : 'shopping-cart';
                 if (route.name === 'profile') iconName = 'person';
@@ -93,13 +92,6 @@ const styles = StyleSheet.create({
         paddingVertical: 8,
         paddingHorizontal: 12,
         borderRadius: 20,
-    },
-    iconWrapper: {
-        width: 40,
-        height: 40,
-        borderRadius: 999,
-        alignItems: 'center',
-        justifyContent: 'center',
     },
     label: {
         fontSize: Typography.xs,
